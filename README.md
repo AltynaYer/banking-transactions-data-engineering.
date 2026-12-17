@@ -99,6 +99,10 @@ and verify batch replay in an authorized workspace. The supplied bundle targets 
 - Independent post-replay assertion cell passed: 100,300 Bronze events, 100,200 valid events, 100 quarantine rows, 100,000 Silver and Gold fact rows, two audit rows, 100,000 unique fact keys, 100,000 reconciled daily count.
 - Databricks dashboard **Banking Transactions | Data Quality & KPIs**: four KPI cards and three charts, sourced from `daily_kpis`.
 
+![Databricks SQL dashboard, captured from the executed Gold dataset](evidence/databricks-dashboard-overview.jpg)
+
+[Daily trend screenshot](evidence/databricks-dashboard-trend.jpg) · [Dashboard reproduction guide](docs/databricks_dashboard.md)
+
 See the [cloud verification record](evidence/VERIFICATION.md) and the reusable [post-replay verification notebook](databricks/verify_replay.py).
 
 ### Analytics
