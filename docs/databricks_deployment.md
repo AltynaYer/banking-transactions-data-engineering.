@@ -2,9 +2,7 @@
 
 Status: configuration supplied; workspace deployment and execution not yet verified.
 
-1. Use an existing workspace with Unity Catalog and compatible compute (Spark 3.5+
-   `try_to_timestamp` support, Delta included; confirm package compatibility on your
-   runtime). Create a schema and a volume in an authorized catalog, e.g.
+1. Use an existing workspace with Unity Catalog and Serverless compute. The Free Edition is suitable for this personal portfolio. Confirm runtime compatibility. Run `databricks/setup_free.py` once or create a schema and a volume in an authorized catalog, e.g.
    `main.banking` and `main.banking.landing`. Ensure the job identity may use
    catalog/schema, read volume and create/modify tables.
 2. Generate source batches, load/export with PostgreSQL, and upload the two CSV files
@@ -14,7 +12,6 @@ Status: configuration supplied; workspace deployment and execution not yet verif
 4. From repo root:
    ```bash
    export BUNDLE_VAR_namespace=main.banking
-   export BUNDLE_VAR_cluster_id=<existing-compatible-cluster-id>
    databricks bundle validate
    databricks bundle deploy
    databricks bundle run banking --params batch_file=/Volumes/main/banking/landing/batch_0001.csv,batch_id=batch_0001
@@ -27,10 +24,16 @@ Status: configuration supplied; workspace deployment and execution not yet verif
 6. Only after audit success, refresh Power BI. Do not claim cloud deployment until these
    runs and results are recorded.
 
-This template targets existing compute and may need adjustment for a serverless-only
-workspace (including Free Edition restrictions). The notebook can also be run manually
-from a cloned Git folder by selecting the correct namespace and parameters. Check the
-working directory/import path on the chosen runtime. No cloud resources have been created
+This template requests serverless notebook tasks without a cluster ID. For Free Edition,
+create a Git folder from this repository first. In the Git folder, open setup_free.py,
+choose a writable catalog, and run it. Upload the two sealed CSV files from your local PostgreSQL export. The generated
+CSV files in the archive can be used for a smoke test if PostgreSQL is unavailable;
+that run does not verify PostgreSQL-to-cloud transport. For a manual smoke test, open run_stage.py,
+set repo_root to the absolute /Workspace/... Git-folder path, namespace to the schema,
+batch_file to the Volume CSV path, batch_id to the batch name and stage to all. Run the
+first batch, then the second, then repeat the second. For orchestration, create a job
+with four sequential serverless notebook tasks or deploy the bundle. Cloud execution
+is still unverified. No cloud resources have been created
 or charges incurred as part of the local build.
 
 References:

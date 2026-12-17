@@ -3,8 +3,6 @@ bundle:
 variables:
   namespace:
     description: Existing Unity Catalog catalog and schema, e.g. main.banking
-  cluster_id:
-    description: Existing compatible Databricks compute ID
 resources:
   jobs:
     banking:
@@ -13,13 +11,14 @@ resources:
       parameters:
         - name: namespace
           default: ${var.namespace}
+        - name: repo_root
+          default: ${workspace.file_path}
         - name: batch_file
           default: ""
         - name: batch_id
           default: ""
       tasks:
         - task_key: bronze
-          existing_cluster_id: ${var.cluster_id}
           notebook_task:
             notebook_path: ./databricks/run_stage.py
             base_parameters:
@@ -28,7 +27,6 @@ resources:
         - task_key: silver
           depends_on:
             - task_key: bronze
-          existing_cluster_id: ${var.cluster_id}
           notebook_task:
             notebook_path: ./databricks/run_stage.py
             base_parameters:
@@ -37,7 +35,6 @@ resources:
         - task_key: gold
           depends_on:
             - task_key: silver
-          existing_cluster_id: ${var.cluster_id}
           notebook_task:
             notebook_path: ./databricks/run_stage.py
             base_parameters:
@@ -46,7 +43,6 @@ resources:
         - task_key: audit
           depends_on:
             - task_key: gold
-          existing_cluster_id: ${var.cluster_id}
           notebook_task:
             notebook_path: ./databricks/run_stage.py
             base_parameters:

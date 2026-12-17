@@ -5,8 +5,7 @@ a sealed batch source, incremental Spark/Delta processing, quality quarantine, v
 transaction snapshots and a dimensional analytics layer.
 
 **Verification status:** PostgreSQL round-trip and Python/PySpark checks passed locally.
-Delta JVM integration was attempted but blocked by unavailable Maven artifacts; Databricks
-deployment, GitHub Actions execution and native Power BI report remain pending.
+The GitHub Actions run passed both the Python/PostgreSQL/PySpark tests and Delta integration test. Databricks workspace deployment and a native Power BI report remain pending. The job template targets Serverless compute.
 See [verification](evidence/VERIFICATION.md) for the exact test scope.
 
 ## Architecture
@@ -90,8 +89,7 @@ SPARK_LOCAL_IP=127.0.0.1 RUN_DELTA_TESTS=1 python -m pytest -q tests/test_delta.
 
 The local pipeline uses managed Delta tables and an embedded metastore. Follow the
 [Databricks deployment runbook](docs/databricks_deployment.md) to deploy the four-task job
-and verify batch replay in an authorized workspace. The supplied bundle targets existing
-compatible compute and requires cloud-specific parameters.
+and verify batch replay in an authorized workspace. The supplied bundle targets Serverless compute and requires the authorized catalog/schema.
 
 ### Analytics
 

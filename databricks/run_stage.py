@@ -3,14 +3,26 @@
 from pathlib import Path
 import sys
 
-# Bundle places notebook under <bundle>/files/databricks.
-sys.path.insert(0, str(Path.cwd().parent))
-from banking.spark_pipeline import process
-
+dbutils.widgets.text("repo_root", "")
 dbutils.widgets.text("namespace", "")
 dbutils.widgets.text("batch_file", "")
 dbutils.widgets.text("batch_id", "")
 dbutils.widgets.text("stage", "all")
+
+repo_root = dbutils.widgets.get("repo_root")
+if not repo_root:
+    # Convenience for interactive Git-folder notebooks. Serverless tasks should
+    # set repo_root explicitly to their absolute Workspace folder.
+    candidate = Path.cwd().parent
+    if (candidate / "banking" / "spark_pipeline.py").is_file():
+        repo_root = str(candidate)
+    else:
+        raise ValueError("Set repo_root to the absolute /Workspace/... project folder")
+if not (Path(repo_root) / "banking" / "spark_pipeline.py").is_file():
+    raise ValueError("repo_root does not contain banking/spark_pipeline.py")
+sys.path.insert(0, repo_root)
+
+from banking.spark_pipeline import process
 
 namespace = dbutils.widgets.get("namespace")
 batch_file = dbutils.widgets.get("batch_file")
