@@ -1,0 +1,20 @@
+[
+  {
+    "batch": "batch_0001.csv",
+    "input_rows": 80000,
+    "bronze_unique_events": 80000,
+    "valid_events": 80000,
+    "quarantined_events": 0,
+    "silver_transactions": 80000,
+    "superseded_valid_events": 0
+  },
+  {
+    "batch": "batch_0002.csv",
+    "input_rows": 20400,
+    "bronze_unique_events": 100300,
+    "valid_events": 100200,
+    "quarantined_events": 100,
+    "silver_transactions": 100000,
+    "superseded_valid_events": 200
+  }
+]

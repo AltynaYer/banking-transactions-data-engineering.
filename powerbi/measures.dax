@@ -1,0 +1,25 @@
+// Create each measure separately in Power BI on fact_transactions.
+Transactions = COUNTROWS(fact_transactions)
+
+Posted Transactions =
+CALCULATE([Transactions], fact_transactions[status] = "POSTED")
+
+Declined Transactions =
+CALCULATE([Transactions], fact_transactions[status] = "DECLINED")
+
+Decline Rate = DIVIDE([Declined Transactions], [Transactions], 0)
+
+Posted Debit CHF =
+DIVIDE(CALCULATE(SUM(fact_transactions[amount_cents]),
+    fact_transactions[status] = "POSTED", fact_transactions[direction] = "DEBIT"), 100)
+
+Posted Credit CHF =
+DIVIDE(CALCULATE(SUM(fact_transactions[amount_cents]),
+    fact_transactions[status] = "POSTED", fact_transactions[direction] = "CREDIT"), 100)
+
+Net Posted Flow CHF = [Posted Credit CHF] - [Posted Debit CHF]
+
+Average Posted Value CHF =
+DIVIDE([Posted Debit CHF] + [Posted Credit CHF], [Posted Transactions], 0)
+
+Active Customers = DISTINCTCOUNT(fact_transactions[customer_id])

@@ -1,0 +1,12 @@
+Observed test output, 2026-12-17
+
+python -m pytest -q tests/test_reference.py tests/test_spark.py
+17 passed, 1 warning in 12.78s
+
+python -m pytest -q tests/test_postgres.py (isolated PostgreSQL 16.2)
+1 passed, 1 warning in 0.12s
+
+RUN_DELTA_TESTS=1 python -m pytest -q tests/test_delta.py
+1 failed (JVM dependency resolution before test pipeline execution)
+unresolved dependency: io.delta#delta-spark_2.13;4.0.0: not found
+Host repo1.maven.org not found; Host repos.spark-packages.org not found

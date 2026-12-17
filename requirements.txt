@@ -1,0 +1,4 @@
+pyspark==4.0.1
+delta-spark==4.0.0
+psycopg[binary]>=3.2,<4
+pytest>=8,<10
