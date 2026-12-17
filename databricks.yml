@@ -3,6 +3,7 @@ bundle:
 variables:
   namespace:
     description: Existing Unity Catalog catalog and schema, e.g. main.banking
+    default: workspace.banking
 resources:
   jobs:
     banking:

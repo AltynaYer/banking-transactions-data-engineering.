@@ -1,6 +1,6 @@
 # Databricks deployment runbook
 
-Status: configuration supplied; workspace deployment and execution not yet verified.
+Status: successfully deployed to Databricks Free Edition Serverless using `workspace.banking`. Both full batches processed manually, four-task Workflow replay of batch 2 succeeded, and independent post-replay assertions passed. The commands below are a reproducible alternative; the CLI itself was not executed for the cloud deployment.
 
 1. Use an existing workspace with Unity Catalog and Serverless compute. The Free Edition is suitable for this personal portfolio. Confirm runtime compatibility. Run `databricks/setup_free.py` once or create a schema and a volume in an authorized catalog, e.g.
    `main.banking` and `main.banking.landing`. Ensure the job identity may use
@@ -21,8 +21,7 @@ Status: configuration supplied; workspace deployment and execution not yet verif
    ```
 5. Verify four task states (Bronze → Silver → Gold → Audit). Query the audit, quarantine,
    and Gold tables using `sql/analytics.sql`. Match expected full dataset counts in README.
-6. Only after audit success, refresh Power BI. Do not claim cloud deployment until these
-   runs and results are recorded.
+6. Run `databricks/verify_replay.py` after the replay of the full seeded dataset. Only after audit success, refresh the Databricks dashboard or Power BI.
 
 This template requests serverless notebook tasks without a cluster ID. For Free Edition,
 create a Git folder from this repository first. In the Git folder, open setup_free.py,
@@ -32,9 +31,7 @@ that run does not verify PostgreSQL-to-cloud transport. For a manual smoke test,
 set repo_root to the absolute /Workspace/... Git-folder path, namespace to the schema,
 batch_file to the Volume CSV path, batch_id to the batch name and stage to all. Run the
 first batch, then the second, then repeat the second. For orchestration, create a job
-with four sequential serverless notebook tasks or deploy the bundle. Cloud execution
-is still unverified. No cloud resources have been created
-or charges incurred as part of the local build.
+with four sequential serverless notebook tasks or deploy the bundle. Free Edition execution was verified with the default `workspace.banking` namespace; no paid cluster was provisioned. For another workspace, override the namespace variable. If using the Workspace bundle editor, deploy the `dev` target and run the job with the same batch parameters.
 
 References:
 - https://docs.databricks.com/aws/en/dev-tools/bundles/job-task-types

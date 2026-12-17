@@ -9,8 +9,7 @@ contract. The Spark pipeline uses Delta tables to preserve raw events, quarantin
 events, and maintain the latest valid revision per transaction using a version-aware MERGE.
 Gold provides a transaction fact, customer/channel/date dimensions and daily metrics.
 I validated the transaction rules against a Python reference implementation and compared
-the Spark aggregation with that reference. I still need to deploy the Delta workflow and
-verify the Power BI model in my workspace before claiming those components are operational.
+the Spark aggregation with that reference. The project was deployed on Databricks Free Edition Serverless and the four-task workflow replay passed. Independent assertions confirmed 100,000 unique facts and unchanged counts. A Databricks dashboard visualizes the Gold metrics. The native Power BI model remains unverified.
 
 ## Questions
 
@@ -31,8 +30,7 @@ verify the Power BI model in my workspace before claiming those components are o
 6. **Why Spark?** Distributed transforms, SQL expressions, window functions and joins;
    this dataset is intentionally small enough for local execution, so Python could handle
    it too. Cluster cost is not justified by 100k rows alone.
-7. **Why Delta?** ACID semantics per table, MERGE and transaction history. The project
-   contains Delta code; JVM integration was not verified because artifact resolution failed.
+7. **Why Delta?** ACID semantics per table, MERGE and transaction history. GitHub Actions Delta integration passed, and the Databricks serverless run verified Delta processing. The local Maven resolution failure remains documented.
 8. **Why integer cents?** Avoid binary floating-point error. CHF-only avoids false FX
    conversion. Positive cents plus direction permits explicit debit/credit aggregates.
 9. **Why a star schema?** Consistent one-transaction grain with distinct dimension keys;
@@ -64,8 +62,6 @@ verify the Power BI model in my workspace before claiming those components are o
   deduplication, version-aware incremental upserts and data-quality quarantine.
 - Modelled transaction facts and dimensions, reconciled key counts and monetary KPIs,
   and implemented automated Python and PySpark tests.
-- Prepared PostgreSQL source ingestion, Databricks job configuration and Power BI
-  semantic model instructions; cloud execution pending.
+- Validated PostgreSQL source ingestion and a four-stage Databricks Serverless Workflow; verified idempotent replay and built a Gold-layer Databricks SQL dashboard.
 
-After you personally deploy and verify, update the last point with the actual run results.
-Never say production deployment or successful cloud execution unless evidenced.
+Use these bullets only after reviewing the code and reproducing key checks yourself. Be transparent about AI assistance; do not claim production deployment or native Power BI verification.

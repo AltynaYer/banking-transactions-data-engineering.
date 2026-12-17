@@ -5,7 +5,7 @@ a sealed batch source, incremental Spark/Delta processing, quality quarantine, v
 transaction snapshots and a dimensional analytics layer.
 
 **Verification status:** PostgreSQL round-trip and Python/PySpark checks passed locally.
-The GitHub Actions run passed both the Python/PostgreSQL/PySpark tests and Delta integration test. Databricks workspace deployment and a native Power BI report remain pending. The job template targets Serverless compute.
+Both GitHub Actions jobs passed (including Delta integration). The pipeline was deployed to Databricks Free Edition Serverless, both full batches processed, and a four-task Workflow replay succeeded. Post-replay assertions confirmed unchanged event/fact counts, unique fact keys and reconciled daily KPIs. A Databricks SQL dashboard was built and viewed with Gold data. Native Power BI execution remains unverified.
 See [verification](evidence/VERIFICATION.md) for the exact test scope.
 
 ## Architecture
@@ -23,7 +23,8 @@ flowchart LR
         G --> M[Audit]
         Q --> M
     end
-    G --> P[SQL / Power BI]
+    G --> P[Databricks SQL dashboard]
+    G -.-> R[Power BI model template]
 ```
 
 The source uses batch IDs and immutable event identities rather than event-time watermarks.
@@ -35,16 +36,16 @@ See [architecture and limitations](docs/architecture.md) and [data dictionary](d
 Generated deterministically using seed 42: 100,000 transaction IDs, all synthetic, two batches,
 200 corrections, 100 deliberate invalid events and 100 replayed events.
 
-| Metric | Batch 1 cumulative | Batch 2 cumulative |
+| Metric | After batch 1 | After batch 2 |
 |---|---:|---:|
-| Incoming delivery rows | 80,000 | 20,400 |
+| Incoming rows in this delivery | 80,000 | 20,400 |
 | Unique raw events | 80,000 | 100,300 |
 | Valid events | 80,000 | 100,200 |
 | Quarantined events | 0 | 100 |
 | Current transactions | 80,000 | 100,000 |
 | Superseded valid versions | 0 | 200 |
 
-The counts above were produced by the executed Python reference engine. The pipeline
+The counts above were produced by the executed Python reference engine and independently confirmed in Databricks. The pipeline
 does not treat rejected transactions, duplicate deliveries, and valid corrections as the same thing.
 No personal or bank customer data was used.
 
@@ -91,6 +92,15 @@ The local pipeline uses managed Delta tables and an embedded metastore. Follow t
 [Databricks deployment runbook](docs/databricks_deployment.md) to deploy the four-task job
 and verify batch replay in an authorized workspace. The supplied bundle targets Serverless compute and requires the authorized catalog/schema.
 
+### Databricks execution evidence
+
+- Full batches: 80,000 + 20,400 deliveries, 100,000 current transactions, 100 quarantined events, 200 superseded versions and 100 duplicate deliveries.
+- Serverless Workflow: Bronze → Silver → Gold → Audit; all four tasks succeeded on the second-batch replay (run ID `780210952092488`, 1m 26s).
+- Independent post-replay assertion cell passed: 100,300 Bronze events, 100,200 valid events, 100 quarantine rows, 100,000 Silver and Gold fact rows, two audit rows, 100,000 unique fact keys, 100,000 reconciled daily count.
+- Databricks dashboard **Banking Transactions | Data Quality & KPIs**: four KPI cards and three charts, sourced from `daily_kpis`.
+
+See the [cloud verification record](evidence/VERIFICATION.md) and the reusable [post-replay verification notebook](databricks/verify_replay.py).
+
 ### Analytics
 
 The Gold schema includes one fact per current transaction, date/customer/channel dimensions,
@@ -122,4 +132,4 @@ To regenerate it, install pandas and matplotlib and execute
 Single writer; immutable batches; no production PII. Gold rebuilds after each delivery and
 is not atomically published across multiple tables. Process the next batch only after the
 current one finishes, and refresh BI after audit. This is a portfolio prototype with
-explicit deployment and test gaps, not a production banking platform.
+documented scope and limitations, not a production banking platform.

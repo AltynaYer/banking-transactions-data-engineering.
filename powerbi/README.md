@@ -29,4 +29,4 @@ are supplied so the report can be assembled reproducibly.
 - A separate quality page can import quarantine and batch_audit and show counts by
   reason; these tables are a separate event grain, so do not join them directly to facts.
 
-The static `preview.png` demonstrates the reference output, not a Power BI screenshot.
+The static `preview.png` demonstrates the reference output, not a Power BI screenshot. A separate Databricks SQL dashboard was created and rendered from the Gold `daily_kpis` table; this does not constitute a native Power BI report.

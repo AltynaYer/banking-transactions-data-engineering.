@@ -102,7 +102,8 @@ class Lake:
 
     def merge(self, item, df, keys, newer=False):
         if not self.exists(item):
-            df.write.format("delta").mode("errorifexists").saveAsTable(self.name(item))
+            # Single-writer guard above ensures this is initial table creation.
+            df.write.format("delta").mode("append").saveAsTable(self.name(item))
             return
         predicate = " AND ".join(f"t.{key} = s.{key}" for key in keys)
         operation = DeltaTable.forName(self.spark, self.name(item)).alias("t").merge(df.alias("s"), predicate)
